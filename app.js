@@ -1,6 +1,6 @@
 {
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
-const KEY='studyworkz-v1'; let store={};
+const KEY='study123-v1'; let store={};
 try{store=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
 const num=s=>{const t=s.replace(/[\s,$]/g,'').replace(/(cm²|cm2|cm|ml|m|°c|%)$/i,'');return /^-?(\d+\.?\d*|\.\d+)$/.test(t)?+t:NaN};

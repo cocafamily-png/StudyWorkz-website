@@ -1,0 +1,3 @@
+[build]
+  command = "node test.mjs && node build.mjs"
+  publish = "dist"

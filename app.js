@@ -3,7 +3,7 @@ const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelect
 const KEY='study123-v1'; let store={};
 try{store=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
-const num=s=>{const t=s.replace(/[\s,$]/g,'').replace(/(cm²|cm2|cm|ml|m|°c|%)$/i,'');return /^-?(\d+\.?\d*|\.\d+)$/.test(t)?+t:NaN};
+const num=s=>{const t=s.replace(/[\s,$]/g,'').replace(/[−–]/g,'-').replace(/(cm²|cm2|cm|ml|m|°c|%)$/i,'');return /^-?(\d+\.?\d*|\.\d+)$/.test(t)?+t:NaN};
 
 /* Quizzes */
 const qs=$$('.q');
@@ -78,6 +78,24 @@ const X={
    return[`<div class="chain">${N.map((n,i)=>`<span class="${E[i]==='x'?'gone':''}"><b>${n}</b><small>${E[i]==='x'?'removed':E[i]>0?'more':E[i]<0?'fewer'.replace('fewer',i?'fewer':'less'):i?'consumer':'producer'}</small></span>`).join('<em aria-label="is eaten by">→</em>')}</div>`,
    {none:'Energy flows from the grass to the snake. Remove an animal to see what may happen at first.',Grasshopper:'With no grasshoppers, less grass is eaten. The frogs lose their food, and then so do the snakes.',Frog:'With no frogs, fewer grasshoppers are eaten, so they increase and eat more grass. The snakes lose their food.',Snake:'With no snakes, more frogs survive. They eat more grasshoppers, so less grass is eaten.'}[v.r]]}
 };
+const sg=n=>String(n).replace('-','−'), pf=n=>{const o=[];for(let p=2;n>1;p++)while(n%p===0){o.push(p);n/=p}return o}, up=n=>String(n).replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+Object.assign(X,{
+ primes:v=>{const A=pf(v.a),B=pf(v.b),left=[...B],s=[];A.forEach(p=>{const i=left.indexOf(p);if(i>=0){left.splice(i,1);s.push(p)}});const h=s.reduce((x,y)=>x*y,1);
+   const row=(n,F)=>{const t=[...s];return`<div class="bar"><b>${n}</b><div>${F.map(p=>{const i=t.indexOf(p);if(i>=0)t.splice(i,1);return cells(1,i>=0?'c1':'c2',p)}).join('')}</div></div>`};
+   return[row(v.a,A)+row(v.b,B),`${s.length?'Blue primes are shared.':'No primes are shared.'} HCF = ${s.length>1?s.join(' × ')+' = ':''}${h}. LCM = ${v.a} × ${v.b} ÷ ${h} = ${v.a*v.b/h}.`]},
+ negatives:v=>{const e=v.o==='add'?v.a+v.b:v.a-v.b,x=n=>150+n*8.4,d=Math.sign(e-v.a);let t='';for(let n=-16;n<=16;n+=4)t+=`<path d="M${x(n)} 104v12" class="ln2"/><text x="${x(n)}" y="136" text-anchor="middle">${sg(n)}</text>`;
+   const b=v.b<0?`(${sg(v.b)})`:v.b,op=v.o==='add'?'+':'−';
+   return[svg('0 0 300 150',`Number line from ${v.a} to ${e}`,`<path d="M8 110h284" class="ln"/>${t}${d?`<path d="M${x(v.a)} 74H${x(e)}m${-9*d} -8l${9*d} 8l${-9*d} 8" class="ln" style="stroke:var(--${d>0?'blue':'red'})"/>`:''}<path d="M${x(v.a)} 74v36M${x(e)} 74v36" class="ln2"/><circle cx="${x(v.a)}" cy="110" r="5" class="dot"/><circle cx="${x(e)}" cy="110" r="6" class="${d<0?'f2b':'f1'}"/><text x="${x(e)}" y="58" text-anchor="middle">${sg(e)}</text>`),
+   `${sg(v.a)} ${op} ${b} = ${sg(e)}. ${d?`Start at ${sg(v.a)} and move ${Math.abs(v.b)} to the ${d>0?'right':'left'}.`:'Nothing moves.'}`]},
+ expanding:v=>{const c=n=>(n===1?'':n)+'x',X0=96,w=v.b*15+8,h=v.a*13+8,x=40,y=26,q=(a,b,c,d,k,t)=>`<rect x="${a}" y="${b}" width="${c}" height="${d}" class="${k}"/><text x="${a+c/2}" y="${b+d/2+5}" text-anchor="middle" class="on">${t}</text>`;
+   return[svg('0 0 250 220',`Rectangle with sides x plus ${v.a} and x plus ${v.b}, split into four parts`,q(x,y,X0,X0,'f1','x²')+q(x+X0+3,y,w,X0,'f2b',c(v.b))+q(x,y+X0+3,X0,h,'f2b',c(v.a))+q(x+X0+3,y+X0+3,w,h,'f1',v.a*v.b)+`<text x="${x+48}" y="17" text-anchor="middle">x</text><text x="${x+X0+3+w/2}" y="17" text-anchor="middle">${v.b}</text><text x="28" y="${y+53}" text-anchor="middle">x</text><text x="28" y="${y+X0+8+h/2}" text-anchor="middle">${v.a}</text>`),
+   `(x + ${v.a})(x + ${v.b}) = x² + ${c(v.b)} + ${c(v.a)} + ${v.a*v.b} = x² + ${v.a+v.b}x + ${v.a*v.b}.`]},
+ indices:v=>{const M=v.o==='mul',c=Math.min(v.m,v.n),row=(n,k,cut)=>`<div class="bar"><b>a${up(n)}</b><div>${cells(cut,'cut','a')}${cells(n-cut,k,'a')}</div></div>`,r=v.m-v.n;
+   return[row(v.m,'c1',M?0:c)+row(v.n,'c2',M?0:c),M?`a${up(v.m)} × a${up(v.n)} = a${up(v.m+v.n)}. Count all the a’s: ${v.m} + ${v.n} = ${v.m+v.n}.`:
+    `a${up(v.m)} ÷ a${up(v.n)} ${r>1?`= a${up(r)}. ${c} of the a’s cancel${c>1?'':'s'}, leaving ${v.m} − ${v.n} = ${r}.`.replace(c===1?'1 of the a’s cancels':'\0','One a cancels'):r===1?'= a. Only one a is left on top.':r===0?'= 1. Every a cancels, so a⁰ = 1.':`leaves ${-r} of the a’s on the bottom: 1 ÷ ${r===-1?'a':'a'+up(-r)}.`}`]},
+ factorising:v=>{const k=+v.k,a=12/k,b=18/k;return[Array(k).fill(`<div class="pc grp"><i class="c1" style="flex:${a}">${a}x</i><i class="c2" style="flex:${b}">${b}</i></div>`).join(''),
+   `12x + 18 = ${k}(${a}x + ${b}). ${k===6?'2 and 3 share no more factors, so this is complete.':`${a} and ${b} still share a factor of ${6/k}, so keep going.`}`]}
+});
 $$('.lab').forEach(l=>{
   const draw=()=>{const v={};$$('input,select',l).forEach(i=>{if(i.type==='radio'){if(i.checked)v[i.dataset.k]=isNaN(i.value)?i.value:+i.value}else v[i.dataset.k]=i.type==='checkbox'?i.checked:+i.value;const o=i.parentElement.querySelector('output');if(o)o.textContent=(o.dataset.pre||'')+String(i.value).replace('-','−')+(o.dataset.u||'')});
     const[h,t]=X[l.dataset.x](v);$('.stage',l).innerHTML=h;$('.say',l).textContent=t};
